@@ -1,0 +1,39 @@
+Excess Value:
+IF [Days Unsold] > 180 THEN [Current Stock] * [Cost Per Unit] END
+
+Cost Recovery Potential:
+IF [Days Unsold] > 180 THEN [Current Stock] * [Cost Per Unit] * 0.7 END
+
+Excess Inventory Flag:
+IF [Days Unsold] > 180 AND [Current Stock] > 0 THEN "Yes" ELSE "No" END
+
+Supplier Reliability Score:
+(1 - ([On-Time Deliveries] / [Total Deliveries])) * 100 + [Avg Delivery Delay (Days)]
+
+Store Excess Value Rank:
+INDEX()
+
+Potential Lost Margin:
+IF [Days Unsold] > 180 AND [Current Stock] > 0 AND [Avg Selling Price] > [Cost Per Unit] THEN
+  ([Avg Selling Price] - [Cost Per Unit]) * [Current Stock]
+END
+
+{ FIXED [Store]:
+  SUM(
+    IF [Days Unsold] > 180
+    THEN [Current Stock] * [Cost Per Unit]
+    END
+  )
+}
+
+{ FIXED [Product Category]:
+  SUM(
+    IF [Days Unsold] > 180
+    THEN [Cost Recovery Potential]
+    END
+  ) / TOTAL(SUM([Cost Recovery Potential]))
+}
+
+{ INCLUDE [Store]:
+  AVG([Days Unsold])
+}

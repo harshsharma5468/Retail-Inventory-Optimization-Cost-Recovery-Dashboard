@@ -1,0 +1,59 @@
+Excess Value = 
+SUMX(
+  FILTER(Inventory, Inventory[Days Unsold] > 180),
+  Inventory[Current Stock] * Inventory[Cost Per Unit]
+)
+
+Cost Recovery Potential = 
+SUMX(
+  FILTER(Inventory, Inventory[Days Unsold] > 180),
+  Inventory[Current Stock] * Inventory[Cost Per Unit] * 0.7
+)
+
+Avg Days Since Last Sale = 
+AVERAGEX(
+  Inventory,
+  Inventory[Days Since Last Sale]
+)
+
+Excess Inventory Count = 
+COUNTROWS(
+  FILTER(Inventory, Inventory[Days Since Last Sale] > 180 && Inventory[Current Stock] > 0)
+)
+
+Total Inventory Value = 
+SUMX(Inventory, Inventory[Current Stock] * Inventory[Cost Per Unit])
+
+Excess as % of Total = 
+DIVIDE([Cost Recovery Potential], [Total Inventory Value], 0)
+
+Store Excess Rank = 
+RANKX(
+  ALL(Stores[Store Name]),
+  CALCULATE([Cost Recovery Potential], ALLEXCEPT(Stores, Stores[Store Name])),
+  ,
+  DESC,
+  DENSE
+)
+
+Supplier Risk Score = 
+VAR OnTimeRate = 
+  DIVIDE(
+    CALCULATE(COUNTROWS(Orders), Orders[Delivery Status] = "On Time"),
+    COUNTROWS(Orders),
+    0
+  )
+VAR AvgDelay = 
+  AVERAGEX(Orders, DATEDIFF(Orders[Expected Delivery Date], Orders[Actual Delivery Date], DAY))
+RETURN
+  (1 - OnTimeRate) * 100 + AvgDelay
+
+Potential Lost Margin = 
+SUMX(
+  FILTER(
+    Inventory,
+    Inventory[Days Unsold] > 180 &&
+    Inventory[Current Stock] > 0
+  ),
+  (RELATED(Sales[Avg Selling Price]) - Inventory[Cost Per Unit]) * Inventory[Current Stock]
+)
