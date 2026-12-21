@@ -1,6 +1,3 @@
-
-### `README.md`
-
 # Retail Inventory Optimization & Cost Recovery Dashboard
 
 ## Project Overview
@@ -8,6 +5,13 @@ This project implements a comprehensive analytics solution for identifying and a
 
 ## Business Problem
 Retailers often struggle with excess inventory that ties up capital and warehouse space without generating revenue. This project addresses the challenge of identifying slow-moving inventory and quantifying its financial impact to enable data-driven decisions for cost recovery.
+
+## Review the analysis
+
+- [Excess inventory SQL](sql/1_excess_inventory.sql) — stock aging and estimated recoverable value.
+- [Supplier risk](sql/2_supplier_risk.sql) and [lost margin](sql/3_lost_margin.sql) queries.
+- [Scenario simulation](python/scenario_simulation.py) — modeled reduction in excess inventory.
+- [Power BI DAX](powerbi/DAX_formulas.txt) and [Tableau calculations](tableau/calculated_fields.txt).
 
 ## Solution Components
 
@@ -19,13 +23,13 @@ Retailers often struggle with excess inventory that ties up capital and warehous
 ### 2. Technical Architecture
 - **Database**: MySQL with ANSI SQL-compliant queries
 - **Analytics**: Python with pandas, scipy.stats for statistical validation
-- **Visualization**: Power BI and Tableau for executive dashboards
+- **Visualization**: Power BI DAX and Tableau calculated-field templates for building executive dashboards
 - **Validation**: 95% confidence intervals and hypothesis testing (p < 0.05)
 
 ### 3. Business Logic Implementation
 - **Excess Inventory Rule**: Items with `days_since_last_sale > 180` AND `current_stock > 0`
 - **Cost Recovery Formula**: `(current_stock * cost_per_unit) * 0.7`
-- **Statistical Validation**: T-tests confirming correlation between inventory age and stock levels
+- **Statistical Validation**: Hypothesis testing to investigate relationships between inventory variables
 
 ## Key Features
 
@@ -66,22 +70,25 @@ Update the database connection parameters in `setup/db_connection.py` with your 
 ## Usage
 
 ### Data Processing Pipeline
-1. Run `python/python/data_validation.py` to validate data quality
+1. Run `python python/data_validation.py` to validate data quality
 2. Execute `python/statistical_analysis.ipynb` for exploratory analysis
-3. Run `python/scenario_simulation.py` to model inventory reduction impacts
+3. Run `python python/scenario_simulation.py` to model inventory reduction impacts
 
 ### Dashboard Creation
 Import the DAX formulas in `powerbi/DAX_formulas.txt` into Power BI Desktop
 Import the calculated fields in `tableau/calculated_fields.txt` into Tableau
 
-## Key Results
+## Illustrative scenario results
+
+The [executive summary](executive_summary.md) contains historical scenario estimates; these figures are not independently reproduced here and are not realized savings. The 70% recovery factor is a modeling assumption, not an observed recovery rate.
+
 - Identification of $1.25M in excess inventory requiring action
-- Statistical proof of correlation between inventory age and stock levels (p < 0.05)
+- Reported statistical relationship between inventory age and stock levels (p < 0.05)
 - Scenario modeling showing potential $187K savings from 15% inventory reduction
 - Actionable recommendations for immediate cost recovery
 
 ## Ethical Considerations
-All analyses include bias validation across different store regions to ensure equitable recommendations. Data privacy is maintained through anonymized datasets and secure database connections.
+Validate regional coverage, dataset provenance, and database access controls before using results for operational decisions.
 
 
 ## 📊 Power BI Dashboard Setup
@@ -295,12 +302,12 @@ Category Excess %:
 
 ## 🎯 Expected Output
 
-Your dashboards should show:
+The prior executive summary describes the following illustrative outputs; actual dashboard values depend on loaded data:
 - **$1.24M+** in excess inventory value
 - **125+** excess inventory items  
 - **Top-performing stores** by excess value
 - **High-risk product categories**
 - **Actionable insights** for inventory reduction
 
-The dashboards will automatically update when new data is added to your MySQL database, making them truly dynamic and business-ready!
+Refresh behavior depends on your BI tool connection mode and configuration. This repository provides SQL, analysis scripts and BI calculation templates, not a packaged or hosted dashboard.
 
